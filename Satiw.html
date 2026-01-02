@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Məhsul Paneli - Şifrəli Admin</title>
+<style>
+body { font-family: Arial; background:#f4f6f8; margin:0; padding:10px; }
+h2 { text-align:center; }
+
+.container { max-width:1000px; margin:auto; }
+
+/* Login Panel */
+#login-panel {
+  background:#fff; padding:20px; border-radius:12px; max-width:400px; margin:50px auto;
+  box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+/* Admin Panel */
+#admin-panel { display:none; }
+.panel { background:#fff; padding:15px; border-radius:12px; margin-bottom:15px; }
+input, button { width:100%; padding:10px; margin:6px 0; border-radius:8px; border:1px solid #ccc; font-size:16px; }
+button { border:none; cursor:pointer; }
+.add-btn { background:#1e88e5; color:white; }
+.del-btn { background:#e53935; color:white; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:15px; max-width:1100px; margin:auto; }
+.card { background:#fff; border-radius:14px; padding:12px; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+.card img { width:100%; border-radius:10px; }
+.price { color:#2e7d32; font-weight:bold; font-size:18px; }
+button.order { background:#25D366; color:white; margin-top:8px; }
+</style>
+</head>
+
+<body>
+
+<div id="login-panel">
+  <h2>Admin Login</h2>
+  <input type="password" id="admin-pass" placeholder="Şifrə daxil et">
+  <button onclick="login()">Daxil ol</button>
+</div>
+
+<div id="admin-panel" class="container">
+
+<div class="panel">
+  <h2>Admin Panel - Məhsul Əlavə et</h2>
+  <input id="name" placeholder="Məhsul adı">
+  <input id="price" placeholder="Qiymət (₼)">
+  <input id="img" placeholder="Şəkil linki">
+  <button class="add-btn" onclick="addProduct()">Əlavə et</button>
+</div>
+
+<div class="panel">
+  <h2>Məhsullar</h2>
+  <div class="grid" id="product-list"></div>
+</div>
+
+</div>
+
+<script>
+const correctPass = "admin123"; // Şifrəni burada dəyişə bilərsən
+let products = JSON.parse(localStorage.getItem("products")) || [];
+const phone = "994557566939"; // WhatsApp nömrən
+
+function login(){
+  const pass = document.getElementById("admin-pass").value;
+  if(pass === correctPass){
+    document.getElementById("login-panel").style.display = "none";
+    document.getElementById("admin-panel").style.display = "block";
+    render();
+  } else {
+    alert("Yanlış şifrə!");
+  }
+}
+
+function save() {
+  localStorage.setItem("products", JSON.stringify(products));
+  render();
+}
+
+function addProduct() {
+  const nameInput = document.getElementById("name");
+  const priceInput = document.getElementById("price");
+  const imgInput = document.getElementById("img");
+  
+  if(!nameInput.value || !priceInput.value) return alert("Məlumatları doldurun");
+
+  products.push({
+    name: nameInput.value,
+    price: priceInput.value,
+    img: imgInput.value || "https://via.placeholder.com/300"
+  });
+  
+  nameInput.value = priceInput.value = imgInput.value = "";
+  save();
+}
+
+function removeProduct(index) {
+  if(confirm("Məhsulu silmək istədiyinizə əminsiniz?")) {
+    products.splice(index,1);
+    save();
+  }
+}
+
+function orderProduct(name, price){
+  const msg = `Salam, ${name} məhsulunu sifariş etmək istəyirəm. Qiymət: ₼${price}`;
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`);
+}
+
+function render() {
+  const list = document.getElementById("product-list");
+  list.innerHTML = "";
+  products.forEach((p,i)=>{
+    list.innerHTML += `
+      <div class="card">
+        <img src="${p.img}">
+        <h3>${p.name}</h3>
+        <div class="price">₼ ${p.price}</div>
+        <button class="order" onclick="orderProduct('${p.name}','${p.price}')">Sifariş et</button>
+        <button class="del-btn" onclick="removeProduct(${i})">Sil</button>
+      </div>
+    `;
+  });
+}
+</script>
+
+</body>
+</html>
